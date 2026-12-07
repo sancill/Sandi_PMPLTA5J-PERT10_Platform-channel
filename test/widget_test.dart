@@ -1,30 +1,23 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:battery_level_native_toast/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:battery_level_native_toast/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('Menampilkan kontrol utama dan layar About NIM + Nama', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Cek Level Baterai (Native)'), findsOneWidget);
+    expect(find.text('Tampilkan Native Toast'), findsOneWidget);
+    expect(find.text('2411500011 - Sandi Kurniawan'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('About Aplikasi'), findsOneWidget);
+    expect(find.text('2411500011 - Sandi Kurniawan'), findsOneWidget);
+    expect(find.text('1.0.1+2'), findsOneWidget);
+    expect(find.text('com.a2411500011.battery'), findsOneWidget);
   });
 }

@@ -1,4 +1,4 @@
-package com.example.battery_level_native_toast
+package com.a2411500011.battery
 
 import android.content.Context
 import android.content.ContextWrapper
@@ -14,7 +14,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity: FlutterActivity() {
     // Nama channel harus sama persis dengan yang di Flutter
-    private val CHANNEL = "com.example.app/battery"
+    private val CHANNEL = "com.a2411500011.battery/battery"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

@@ -12,7 +12,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Demo Platform Channel',
+      title: '2411500011 - Sandi Kurniawan',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
@@ -30,11 +30,15 @@ class PlatformChannelPage extends StatefulWidget {
 }
 
 class _PlatformChannelPageState extends State<PlatformChannelPage> {
-  // Nama MethodChannel harus identik dengan yang di MainActivity (case-sensitive)
-  static const platform = MethodChannel('com.example.app/battery');
+  // Nama MethodChannel disinkronkan dengan MainActivity.kt (case-sensitive)
+  static const platform = MethodChannel('com.a2411500011.battery/battery');
 
-  // Pesan default untuk latihan: NIM dan nama
-  static const String _defaultToast = '2411500011 - Sandi Kurniawan';
+  // Identitas mahasiswa untuk pembuktian Latihan Pertemuan 11
+  static const String _nim = '2411500011';
+  static const String _nama = 'Sandi Kurniawan';
+  static const String _appVersion = '1.0.1+2';
+  static const String _applicationId = 'com.a2411500011.battery';
+  static const String _defaultToast = '$_nim - $_nama';
 
   String _batteryLevel = 'Belum diketahui';
   bool _isLong = false; // false = LENGTH_SHORT, true = LENGTH_LONG
@@ -52,16 +56,18 @@ class _PlatformChannelPageState extends State<PlatformChannelPage> {
       batteryStatus = "Gagal mengambil level baterai: '${e.message}'.";
     }
 
+    if (!mounted) return;
     setState(() {
       _batteryLevel = batteryStatus;
     });
   }
 
   // Mengirim data teks + durasi ke native Android untuk ditampilkan sebagai Toast
-  Future<void> _showNativeToast() async {
-    final String textToSend = _toastController.text.trim().isEmpty
-        ? _defaultToast
-        : _toastController.text.trim();
+  Future<void> _showNativeToast({String? customMessage}) async {
+    final String textToSend = customMessage ??
+        (_toastController.text.trim().isEmpty
+            ? _defaultToast
+            : _toastController.text.trim());
 
     try {
       await platform.invokeMethod('showToast', {
@@ -71,6 +77,23 @@ class _PlatformChannelPageState extends State<PlatformChannelPage> {
     } on PlatformException catch (e) {
       debugPrint("Gagal menampilkan Toast: ${e.message}");
     }
+  }
+
+  // Membuka layar About berisi identitas NIM + Nama dan metadata build release
+  void _openAboutPage() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => AboutAppPage(
+          nim: _nim,
+          nama: _nama,
+          version: _appVersion,
+          applicationId: _applicationId,
+          onShowProofToast: () => _showNativeToast(
+            customMessage: '$_nim - $_nama (v$_appVersion)',
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -83,10 +106,17 @@ class _PlatformChannelPageState extends State<PlatformChannelPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pertemuan 10: Platform Channel'),
+        title: const Text('Pertemuan 11: Build & Deploy'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        actions: [
+          IconButton(
+            tooltip: 'Tentang Aplikasi (About)',
+            icon: const Icon(Icons.info_outline),
+            onPressed: _openAboutPage,
+          ),
+        ],
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(20.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -122,7 +152,7 @@ class _PlatformChannelPageState extends State<PlatformChannelPage> {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
             // Bagian 2: Flutter -> Native (Toast dengan Parameter)
             Card(
@@ -145,11 +175,10 @@ class _PlatformChannelPageState extends State<PlatformChannelPage> {
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
                         labelText: 'Tulis pesan Toast',
-                        hintText: 'Contoh: Halo dari mahasiswa Flutter!',
+                        hintText: 'Contoh: 2411500011 - Sandi Kurniawan',
                       ),
                     ),
                     const SizedBox(height: 8),
-                    // Latihan: pilih durasi Toast (LENGTH_SHORT / LENGTH_LONG)
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Durasi Toast Panjang (isLong)'),
@@ -169,9 +198,128 @@ class _PlatformChannelPageState extends State<PlatformChannelPage> {
                 ),
               ),
             ),
+            const SizedBox(height: 20),
+
+            // Bagian 3: Pembuktian Latihan (Layar About berisi NIM + Nama & Versi)
+            OutlinedButton.icon(
+              onPressed: _openAboutPage,
+              icon: const Icon(Icons.badge_outlined),
+              label: const Text('Buka Layar About (NIM & Nama)'),
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class AboutAppPage extends StatelessWidget {
+  const AboutAppPage({
+    super.key,
+    required this.nim,
+    required this.nama,
+    required this.version,
+    required this.applicationId,
+    required this.onShowProofToast,
+  });
+
+  final String nim;
+  final String nama;
+  final String version;
+  final String applicationId;
+  final VoidCallback onShowProofToast;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('About Aplikasi'),
+        backgroundColor: colorScheme.inversePrimary,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Card(
+              elevation: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 36,
+                      backgroundColor: colorScheme.primaryContainer,
+                      child: Icon(
+                        Icons.verified_user_outlined,
+                        size: 36,
+                        color: colorScheme.onPrimaryContainer,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      '$nim - $nama',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Mahasiswa ISB Atma Luhur',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const Divider(height: 28),
+                    _InfoRow(label: 'NIM', value: nim),
+                    const SizedBox(height: 8),
+                    _InfoRow(label: 'Nama', value: nama),
+                    const SizedBox(height: 8),
+                    _InfoRow(label: 'Versi Build', value: version),
+                    const SizedBox(height: 8),
+                    _InfoRow(label: 'Application ID', value: applicationId),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: onShowProofToast,
+              icon: const Icon(Icons.campaign_outlined),
+              label: const Text('Tampilkan Toast Pembuktian'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 }

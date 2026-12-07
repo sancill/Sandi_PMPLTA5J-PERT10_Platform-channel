@@ -49,3 +49,6 @@ app.*.map.json
 
 *.zip
 
+/android/build/
+android/key.properties
+*.jks
